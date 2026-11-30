@@ -43,6 +43,3 @@ and a soft shadow. `template/phone.xml` draws those from the pose; a flat rounde
 next to these clips looks like a sticker.
 
 Weak for camera: 52995382 (cuts, phone static), 52995493 (phone static, only crops).
-
-The Same Mood film used a1 52995494, a2 52995427, a3 52995354, a4 52995372 and
-a5 52995477, plus m1 52995427, m2 52995477 and m3 52995494.
