@@ -96,8 +96,12 @@ titles. The rules that made the worked example read well still hold:
 - the camera is built, not written: to change a shot, the phone or a layer inside
   the Camera, edit `film/shots.json` or the part file and build again; a keyframe
   nudged in the File is lost at the next build
-- a cut is one frame, and the camera is at its fastest on both sides of it: a
-  screen swap belongs on the cut frame, and anything that has to be read lands 0.3s
+- a cut is one step: `camera.py` holds the shot before it until 1ms before `t`, so
+  no player draws a frame between the two framings (a cut a whole frame wide plays as
+  a whip on a 60/120Hz preview, which reads as jitter; `camera.py check` fails it).
+  Time your own cuts the same way: a screen swap or handoff is a clip edge or a
+  keyframe pair 1ms apart, never two keyframes a frame apart. The camera is at its
+  fastest on both sides of a cut: a screen swap belongs on the cut frame, and anything that has to be read lands 0.3s
   or more after it, as the ease runs out. A fade hides the picture for 0.3s either
   side of `t`
 - touches are timed to the shot list: a tap lands 0.3-0.5s after its macro cuts in

@@ -42,7 +42,11 @@ Rules, from the references' numbers:
   lands as the ease runs out, push as the phone lands, cut when the result appears
 - nothing holds still: every shot drifts from the frame it lands on to its last (3%
   of zoom and 0.7deg of roll a second by default, or a track across the ui with
-  `drift.to`)
+  `drift.to`). After a push or glide the default drift keeps going the way the move
+  went, so a pull-back lands and keeps pulling back; a drift that reverses the move
+  stops the camera dead and starts it the other way, a visible bump
+- a cut is a step 1ms wide, which the build writes; never a pair of keyframes a
+  frame apart, which a 60/120Hz preview plays as a whip
 - a macro is full of phone: the phone covers half the frame or more. A control near
   the screen's edge goes off-centre toward that edge with `place`, and a laid-back
   phone is narrower than a flat one, so it takes more zoom. The build names the
