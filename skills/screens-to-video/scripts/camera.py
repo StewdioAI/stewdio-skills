@@ -39,22 +39,26 @@ shots.json (times in seconds on the frame grid, angles in degrees, clockwise pos
           cut: a hard cut inside one slow eased move, and most of a film's transitions. The shot
           before it eases in (quadratic) over up to its last second, so it is travelling, gently,
           when the picture changes; this shot starts at that speed and eases out (quadratic) over
-          up to 1.2s into its drift. Nothing flashes, overshoots or snaps;
+          up to 1.2s into its drift. Nothing flashes, overshoots or snaps. The picture changes in
+          one step: the shot before holds its last frame until 1ms before t, so a 60/120Hz
+          preview never draws a frame half-way between the two framings;
           fade: the same move with the picture fading to the backdrop and back over 0.9s, for a
           change of chapter (out of the turn, into the end card), twice a film at most;
           hard: a bare cut between two frames at rest, for a montage of flashes only;
           push (1.4s) or glide (2s): one slow continuous move, eased in and out (quadratic), in
           which the phone turns from its old pose to the new one. For a small change of framing
           only: a move that would have to travel fast is a cut instead. "dur" overrides the length
-  drift   what keeps moving until the next shot: zoom factor (default 3% a second), roll delta
-          (default 0.7 deg a second toward the roll's side, 0.25 on a level shot), look delta in
-          world px, or "to" another look point
+  drift   what keeps moving until the next shot: zoom factor (default 3% a second, in after a cut and
+          in the direction the move went after a push or glide, so a pull-back keeps pulling back),
+          roll delta (default 0.7 deg a second toward the roll's side, 0.25 on a level shot, or the
+          way the move turned after a push or glide), look delta in world px, or "to" another look point
 """
 import json, math, os, re, sys
 import xml.etree.ElementTree as ET
 
 LINEAR = "bezier(0 0 1 1)"
 CUTS = ("cut", "fade", "hard")
+STEP, HOLD = 0.001, "bezier(1 0 1 0)"
 DUR = {"cut": 0, "fade": 0, "hard": 0, "push": 1.4, "glide": 2.0}
 EASE_IN, EASE_OUT, FADE = (1.0, 0.42), (1.2, 0.5), (13, 14)
 CARRY = {"zoom": 0.26, "roll": 2.4}
@@ -123,11 +127,12 @@ def corners(cam, t, frame):
 
 def motion_checks(cam, frame, world, fps, duration):
     """Checks on the camera as it plays, one sample per frame. cam anchors are in world px.
-    A cut is two keyframes one frame apart."""
+    A cut is two keyframes 1ms apart; one written a frame apart plays as a whip at 60/120Hz."""
     n = int(round(duration * fps))
     v = [view(cam, i / fps, frame) for i in range(n)]
     cuts = sorted({round(b[0] * fps) for f in ("anchor", "scale", "rotation") for a, b in zip(cam[f], cam[f][1:]) if 0 < b[0] - a[0] < 1.5 / fps and a[1] != b[1]})
     cuts = [c for c in cuts if 0 < c < n]
+    whips = sorted({round(b[0], 2) for f in ("anchor", "scale", "rotation") for a, b in zip(cam[f], cam[f][1:]) if 2 * STEP < b[0] - a[0] < 1.5 / fps and a[1] != b[1]})
     speed = [0.0]
     for i in range(1, n):
         (z0, r0, c0), (z1, r1, c1) = v[i - 1], v[i]
@@ -152,6 +157,8 @@ def motion_checks(cam, frame, world, fps, duration):
     res = [
         ("framings", len(cuts) + moves + 1 >= duration / 2.5, "%d camera events (%d cuts, %d moves); the references change framing every 1-2.5s, so at least %d" % (len(cuts) + moves, len(cuts), moves, math.ceil(duration / 2.5) - 1)),
         ("cuts", len(cuts) >= 4, "%d cuts at %s; at least 4" % (len(cuts), " ".join("%.2f" % (c / fps) for c in cuts) or "-")),
+        ("hard cuts", not whips, "every cut is a step 1ms wide, so a 60/120Hz preview never draws a frame between two framings" if not whips else
+         "cuts at %s are a whole frame wide: a 60/120Hz player draws the camera whipping through them, which reads as jitter; rebuild with camera.py, which holds each shot until 1ms before its cut" % " ".join("%.2f" % c for c in whips)),
         ("cuts carry", len(dead) <= 2, "every cut is moving on both sides of it" if not dead else "%d cuts start or end on a camera at rest (%s), which reads as stiff; at most 2, and only for a montage" % (len(dead), " ".join("%.2f" % c for c in dead))),
         ("calm moves", len(rushed) <= 1, "no move is snappy: the camera stays under %d px a frame%s" % (CALM, ", but for the one around %.1fs (%d)" % (rushed[0][1], rushed[0][0]) if rushed else "") if len(rushed) <= 1 else
          "%d moves travel too fast (%s; at most %d px a frame, and one faster move for the turn): give each a longer dur, since its speed falls as the dur grows, or make it a cut" % (len(rushed), ", ".join("%d px at %.1fs" % (v, t) for v, t in rushed), CALM)),
@@ -200,10 +207,13 @@ def plan(cfg):
         eased = [min(EASE_OUT[0], EASE_OUT[1] * (end - s["t"])) if kind in ("cut", "fade") else 0,
                  min(EASE_IN[0], EASE_IN[1] * (end - s["t"] - dur)) if cut_next and nxt.get("in", "cut") != "hard" else 0]
         roll, held = s.get("roll", 0), max(0.5, end - s["t"] - dur)
+        moved = kind not in CUTS and out
+        zsign = -1 if moved and s["zoom"] < out[-1]["zoom_end"] else 1
+        rdrift = (0.7 if roll else 0.25) * (math.copysign(1, roll - out[-1]["roll_end"]) if moved and roll != out[-1]["roll_end"] else math.copysign(1, roll) if roll else 1)
         out.append(dict(i=i + 1, name=s.get("name", ""), kind=kind, t=s["t"], land=s["t"] + dur, end=end, tilt=tilt, tilt_name=s.get("tilt", "flat"),
                         fade=kind == "fade", on_screen=isinstance(s["look"], dict), eased=[round(d * fps) / fps for d in eased],
-                        look=look, look_end=look_end, zoom=s["zoom"], zoom_end=s["zoom"] * d.get("zoom", 1.03 ** held),
-                        roll=roll, roll_end=roll + d.get("roll", held * (math.copysign(0.7, roll) if roll else 0.25)),
+                        look=look, look_end=look_end, zoom=s["zoom"], zoom_end=s["zoom"] * d.get("zoom", 1.03 ** (zsign * held)),
+                        roll=roll, roll_end=roll + d.get("roll", held * rdrift),
                         place=tuple(s.get("place", [cfg["frame"][0] / 2, cfg["frame"][1] / 2]))))
     for i, a in enumerate(out):
         for side, other in ((0, out[i - 1]), (1, out[(i + 1) % len(out)])):
@@ -258,6 +268,8 @@ def tracks(cfg, shots):
         else:
             keys.append((s["end"], last, None))
     keys = [(round(round(t * fps) / fps, 4), st, e) for t, st, e in keys]
+    cut_at = {round(s["t"], 3) for s in shots[1:] if s["kind"] in CUTS}
+    keys = [(round(t + 1 / fps - STEP, 4), st, HOLD) if e is None and round(t + 1 / fps, 3) in cut_at else (t, st, e) for t, st, e in keys]
     world = cfg["world"]
     def anchor(st):
         return tuple(round(v / w, 3) * w for v, w in zip(st["look"], world))
