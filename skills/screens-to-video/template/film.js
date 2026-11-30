@@ -1,3 +1,7 @@
+// Example of the format: the timeline of one finished 30s film, with its app, feature,
+// copy and content replaced by placeholders. Port its timing, easings and handoffs,
+// never its subject. hero / next1 / next2 are the first, second and third item the
+// mechanic lands on; item01.. are the surrounding content.
 (() => {
 const M = window.META;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -29,7 +33,7 @@ const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(s
 const $ = id => document.getElementById(id);
 
 const SW = 412, SH = 914;
-const SUN = [160, 50], EYE = [10, 280];
+const NEXT1 = [160, 50], NEXT2 = [10, 280];
 const sizeOf = (name, w) => { const m = M[name]; let h = w * m.h / m.w; if (h > w * 1.35) { w = w * 1.35 * w / h; h = w * m.h / m.w; } return [w, h]; };
 
 // ---------- camera, phone ----------
@@ -40,8 +44,8 @@ const PO = [[0, 1], [18.55, 1], [19.05, 0, E.lin], [24.15, 0], [24.6, 1, E.lin],
 const CB = [[0, 1.0], [7.6, 1.0], [8.6, 0.93]];
 const CLIP = [[0, 0], [18.45, 0], [19.75, 1], [23.45, 1], [24.75, 0]];
 const ZOOM = [[0, 1], [18.0, 1], [21.9, 0.2], [23.3, 0.175, E.lin], [24.9, 1]];
-const MAPC = [EYE[0] + 40, EYE[1] - 40];
-const CAM = [[0, [0, 0]], [10.0, [0, 0]], [11.6, [20, 170]], [12.95, [20, 170]], [13.9, SUN], [15.85, SUN], [16.65, EYE], [18.0, EYE], [21.9, MAPC], [23.3, [MAPC[0] + 70, MAPC[1] + 10], E.lin], [24.9, EYE]];
+const MAPC = [NEXT2[0] + 40, NEXT2[1] - 40];
+const CAM = [[0, [0, 0]], [10.0, [0, 0]], [11.6, [20, 170]], [12.95, [20, 170]], [13.9, NEXT1], [15.85, NEXT1], [16.65, NEXT2], [18.0, NEXT2], [21.9, MAPC], [23.3, [MAPC[0] + 70, MAPC[1] + 10], E.lin], [24.9, NEXT2]];
 
 const phoneAt = t => ({ x: kf(t, PX), y: kf(t, PY), s: kf(t, PS) });
 const screenToStage = (t, sx, sy) => { const p = phoneAt(t); return [p.x + p.s * (sx - SW / 2), p.y + p.s * (sy - SH / 2)]; };
@@ -49,7 +53,7 @@ const canvasAt = t => { const p = phoneAt(t); const z = kf(t, ZOOM); return { ax
 const canvasToScreen = (t, x, y) => { const c = canvasAt(t); const s = c.s / kf(t, CB); return [SW / 2 + (x - c.cam[0]) * s, SH / 2 + (y - c.cam[1]) * s]; };
 
 // ---------- detail layout ----------
-const dImgW = 312, dImgH = Math.min(560, dImgW * M.clouds.h / M.clouds.w), dImgTop = 104;
+const dImgW = 312, dImgH = Math.min(560, dImgW * M.hero.h / M.hero.w), dImgTop = 104;
 $('detailImg').style.cssText += ';top:' + dImgTop + 'px;height:' + dImgH + 'px';
 const below = dImgTop + dImgH;
 $('dTitle').style.top = (below + 26) + 'px';
@@ -66,9 +70,9 @@ const SLOTS = [
   [-330, -250, 120], [330, -60, 120], [-330, 150, 120], [330, 330, 120], [-330, -480, 110], [330, -420, 110],
   [-320, 470, 110], [320, 560, 110], [0, -560, 120], [-170, 620, 110], [170, -560, 110], [170, 700, 110], [-170, -640, 110],
 ];
-const RA = ['wrath', 'tree', 'birds', 'feet', 'swimmer', 'field', 'sun', 'pinkfield', 'pebbles', 'island', 'hand', 'geo', 'bluegrad', 'forest', 'collage', 'underwater', 'greenman', 'ski', 'beach', 'serena', 'knight', 'flowers', 'dog', 'sketch', 'illus', 'moto'];
-const RB = ['bluegrad', 'beach', 'flowers', 'pebbles', 'illus', 'forest', 'subway', 'eye', 'swirl', 'field', 'moto', 'island', 'tennis', 'woman', 'toy', 'ski', 'swimmer', 'pinkfield', 'greenman', 'hand', 'group', 'birds', 'feet', 'tree', 'collage', 'geo'];
-const RC = ['woman', 'swirl', 'group', 'gym', 'toy', 'sketch', 'knight', 'warrior', 'dog', 'moto', 'subway', 'flowers', 'tennis', 'serena', 'illus', 'collage', 'wrath', 'beach', 'birds', 'hand', 'field', 'pebbles', 'island', 'tree', 'geo', 'forest'];
+const RA = ['item01', 'item02', 'item03', 'item04', 'item05', 'item06', 'next1', 'item07', 'item08', 'item09', 'item10', 'item11', 'item12', 'item13', 'item14', 'item15', 'item16', 'item17', 'item18', 'item19', 'item20', 'item21', 'item22', 'item23', 'item24', 'item25'];
+const RB = ['item12', 'item18', 'item21', 'item08', 'item24', 'item13', 'item26', 'next2', 'item27', 'item06', 'item25', 'item09', 'item28', 'item29', 'item30', 'item17', 'item05', 'item07', 'item16', 'item10', 'item31', 'item03', 'item04', 'item02', 'item14', 'item11'];
+const RC = ['item29', 'item27', 'item31', 'item32', 'item30', 'item23', 'item20', 'item33', 'item22', 'item25', 'item26', 'item21', 'item28', 'item19', 'item24', 'item14', 'item01', 'item18', 'item03', 'item10', 'item06', 'item08', 'item09', 'item02', 'item11', 'item13'];
 
 const rect = (x, y, w, h, m = 0) => [x - w / 2 - m, y - h / 2 - m, x + w / 2 + m, y + h / 2 + m];
 const hit = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
@@ -76,9 +80,9 @@ const ringsEl = $('rings');
 const actors = [];
 function mk(name, cls) { const im = document.createElement('img'); im.src = 'drops/' + name + '.jpg'; im.className = 'drop' + (cls ? ' ' + cls : ''); return im; }
 
-const [cw, ch] = [170, 170 * M.clouds.h / M.clouds.w];
+const [cw, ch] = [170, 170 * M.hero.h / M.hero.w];
 const heroW = n => 170, trailW = 130;
-const trails = { clouds: [0, 0], sun: SUN, eye: EYE };
+const trails = { hero: [0, 0], next1: NEXT1, next2: NEXT2 };
 
 function buildRing(center, names, bloom, scatter, nextHero, avoid) {
   SLOTS.forEach((s, i) => {
@@ -94,20 +98,20 @@ function buildRing(center, names, bloom, scatter, nextHero, avoid) {
       hero: name === nextHero });
   });
 }
-const cloudsTrail = () => rect(0, 0, trailW, trailW * M.clouds.h / M.clouds.w, 0);
-const sunTrail = () => { const [w, h] = sizeOf('sun', trailW); return rect(SUN[0], SUN[1], w, h); };
-buildRing([0, 0], RA, 7.25, 13.0, 'sun', [rect(0, 0, cw, ch, 6)]);
-buildRing(SUN, RB, 13.75, 15.9, 'eye', [cloudsTrail(), rect(SUN[0], SUN[1], ...sizeOf('sun', 170), 10)]);
-buildRing(EYE, RC, 16.55, null, null, [cloudsTrail(), sunTrail(), rect(EYE[0], EYE[1], ...sizeOf('eye', 170), 10)]);
+const heroTrail = () => rect(0, 0, trailW, trailW * M.hero.h / M.hero.w, 0);
+const next1Trail = () => { const [w, h] = sizeOf('next1', trailW); return rect(NEXT1[0], NEXT1[1], w, h); };
+buildRing([0, 0], RA, 7.25, 13.0, 'next1', [rect(0, 0, cw, ch, 6)]);
+buildRing(NEXT1, RB, 13.75, 15.9, 'next2', [heroTrail(), rect(NEXT1[0], NEXT1[1], ...sizeOf('next1', 170), 10)]);
+buildRing(NEXT2, RC, 16.55, null, null, [heroTrail(), next1Trail(), rect(NEXT2[0], NEXT2[1], ...sizeOf('next2', 170), 10)]);
 const ringC = actors.filter(a => a.tb > 16);
 
-const cloudsEl = mk('clouds'); ringsEl.appendChild(cloudsEl);
-const sunA = actors.find(a => a.name === 'sun' && a.hero), eyeA = actors.find(a => a.name === 'eye' && a.hero);
+const heroEl = mk('hero'); ringsEl.appendChild(heroEl);
+const next1A = actors.find(a => a.name === 'next1' && a.hero), next2A = actors.find(a => a.name === 'next2' && a.hero);
 
 // ---------- map ----------
 const groups = { blue: [], green: [], warm: [], neutral: [] };
 for (const [n, m] of Object.entries(M)) {
-  if (n === 'hero-clouds') continue;
+  if (n === 'hero-full') continue;
   const g = m.sat <= .15 ? 'neutral' : (m.hue >= .45 && m.hue <= .75) ? 'blue' : (m.hue >= .17 && m.hue < .45) ? 'green' : 'warm';
   groups[g].push(n);
 }
@@ -116,7 +120,7 @@ const seeds = [];
 const gw = ['blue', 'neutral', 'warm', 'blue', 'green', 'neutral', 'warm', 'neutral', 'blue', 'green', 'warm', 'neutral', 'blue', 'warm'];
 for (let i = 0; i < gw.length; i++) seeds.push([(rnd() - .5) * 11000 + MAPC[0], (rnd() - .5) * 6400 + MAPC[1], gw[i]]);
 seeds.push([MAPC[0] - 900, MAPC[1] - 300, 'blue'], [MAPC[0] + 900, MAPC[1] + 400, 'green']);
-const excl = [rect(EYE[0], EYE[1], 450, 960), cloudsTrail(), sunTrail(), ...ringC.map(a => rect(a.x, a.y, a.w, a.h, 24))];
+const excl = [rect(NEXT2[0], NEXT2[1], 450, 960), heroTrail(), next1Trail(), ...ringC.map(a => rect(a.x, a.y, a.w, a.h, 24))];
 const mapEl = $('map'); const mapActors = [];
 const CELL = 232;
 for (let gx = -26; gx <= 26; gx++) for (let gy = -15; gy <= 15; gy++) {
@@ -128,7 +132,7 @@ for (let gx = -26; gx <= 26; gx++) for (let gy = -15; gy <= 15; gy++) {
   const [w, h] = sizeOf(name, 86 + Math.pow(rnd(), 1.6) * 110);
   if (excl.some(r => hit(r, rect(x, y, w, h, 16)))) continue;
   const el = mk(name); el.style.width = w + 'px'; el.style.height = h + 'px'; mapEl.appendChild(el);
-  mapActors.push({ el, x, y, w, h, tm: 18.35 + Math.hypot(x - EYE[0], (y - EYE[1]) * 1.4) / 6500 * 2.3 + rnd() * .15 });
+  mapActors.push({ el, x, y, w, h, tm: 18.35 + Math.hypot(x - NEXT2[0], (y - NEXT2[1]) * 1.4) / 6500 * 2.3 + rnd() * .15 });
 }
 
 // ---------- texts ----------
@@ -144,12 +148,12 @@ function block(lines, opts) {
   return { el, words, ...opts };
 }
 const BL = [
-  block(['You found one you *love.'], { size: 92, x: 960, y: 540, center: true, tin: 0.3, tout: 2.3 }),
-  block(['Now find everything', 'that *feels *like *it.'], { size: 74, x: 196, y: 560, tin: 8.75, tout: 12.35 }),
-  block(['Tap any image', 'to *follow *it.'], { size: 74, x: 196, y: 560, tin: 12.95, tout: 15.3 }),
+  block(['Your hook line, one *accent word.'], { size: 92, x: 960, y: 540, center: true, tin: 0.3, tout: 2.3 }),
+  block(['First title, what the', 'feature *does *for *you.'], { size: 74, x: 196, y: 560, tin: 8.75, tout: 12.35 }),
+  block(['Second title, the', 'mechanic *once *more.'], { size: 74, x: 196, y: 560, tin: 12.95, tout: 15.3 }),
   block(['And the *next.', 'And the *next.'], { size: 74, x: 196, y: 560, tin: 15.8, tout: 17.75 }),
-  block(['Every image is a way in.'], { size: 60, parent: $('cap'), tin: 20.55, tout: 23.0, inline: true }),
-  block(['Same Mood'], { size: 168, parent: $('endT'), tin: 27.45, tout: 99, inline: true }),
+  block(['The turn line.'], { size: 60, parent: $('cap'), tin: 20.55, tout: 23.0, inline: true }),
+  block(['Feature Name'], { size: 168, parent: $('endT'), tin: 27.45, tout: 99, inline: true }),
 ];
 BL[4].el.style.position = BL[5].el.style.position = 'static';
 BL[5].el.style.letterSpacing = '-.045em';
@@ -177,8 +181,8 @@ function touch() { const t = document.createElement('div'); t.className = 'abs t
 const TOUCH = [
   { at: [[5.95, [287, 870]], [6.75, [287, 870]]], press: 6.25 },
   { at: [[9.85, [300, 650]], [10.0, [300, 650]], [11.6, [300, 480]], [11.85, [300, 480]]], press: null },
-  { at: [[12.6, null], [13.05, null]], press: 12.82, target: () => sunA },
-  { at: [[15.4, null], [15.85, null]], press: 15.62, target: () => eyeA },
+  { at: [[12.6, null], [13.05, null]], press: 12.82, target: () => next1A },
+  { at: [[15.4, null], [15.85, null]], press: 15.62, target: () => next2A },
   { at: [[17.35, [116, 300]], [17.6, [116, 300]], [18.3, [176, 400]], [18.5, [176, 400]]], press: null },
   { at: [[17.35, [296, 640]], [17.6, [296, 640]], [18.3, [236, 540]], [18.5, [236, 540]]], press: null },
   { at: [[24.95, [348, 865]], [25.45, [348, 865]]], press: 25.15 },
@@ -217,7 +221,7 @@ function renderActor(t, a) {
   let w = a.w, h = a.h;
   if (a.ts) { const ks = seg(t, a.ts, a.ts + .75, E.inC); x += a.dir[0] * 700 * ks; y += a.dir[1] * 700 * ks; o *= 1 - seg(t, a.ts + .12, a.ts + .72); blur += 7 * ks; sc *= 1 - .15 * ks; }
   if (a.hero) {
-    const pr = a.name === 'sun' ? 13.0 : 15.85, dm = a.name === 'sun' ? 15.85 : 99;
+    const pr = a.name === 'next1' ? 13.0 : 15.85, dm = a.name === 'next1' ? 15.85 : 99;
     const [hw] = sizeOf(a.name, 170), [tw] = sizeOf(a.name, trailW);
     const ww = lerp(lerp(a.w, hw, seg(t, pr, pr + .9, E.io)), tw, seg(t, dm, dm + .9, E.io));
     h = ww * a.h / a.w; w = ww;
@@ -254,7 +258,7 @@ window.render = function (t) {
   const ic = $('introCard');
   if (t >= 2.85 && t < 5.5) {
     const kin = seg(t, 2.85, 3.85, E.outC), kfl = seg(t, 4.0, 5.5, E.ioQ);
-    const w0 = 360, h0 = w0 * M.clouds.h / M.clouds.w;
+    const w0 = 360, h0 = w0 * M.hero.h / M.hero.w;
     const [tx, ty] = screenToStage(t, 50, dImgTop), tw = dImgW * p.s, th = dImgH * p.s;
     const x = lerp(960 - w0 / 2, tx, kfl), y = lerp(540 - h0 / 2 + 50 * (1 - kin), ty, kfl), w = lerp(w0, tw, kfl), h = lerp(h0, th, kfl);
     ic.style.display = 'block'; ic.style.width = w + 'px'; ic.style.height = h + 'px';
@@ -262,12 +266,12 @@ window.render = function (t) {
     ic.style.opacity = seg(t, 2.85, 3.2); ic.style.filter = kin < 1 ? 'blur(' + 16 * (1 - kin) + 'px)' : 'none';
     ic.style.boxShadow = 'rgba(20,20,40,' + (.18 * (1 - kfl)) + ') 0 40px 80px, rgba(20,20,40,' + (.1 * (1 - kfl)) + ') 0 10px 22px';
   } else ic.style.display = 'none';
-  // Related pill press
+  // entry control press
   const sp = 1 - .07 * Math.sin(Math.PI * seg(t, 6.13, 6.43));
   $('simPill').style.transform = 'scale(' + sp + ')';
   $('simPill').style.background = t > 6.25 && t < 6.7 ? '#e6e6e3' : '#f2f2f0';
 
-  // same mood chrome
+  // feature screen chrome
   const so = seg(t, 7.0, 7.5);
   $('sv').style.opacity = so;
   $('svPill').style.transform = 'translateX(-50%) translateY(' + (-16 * (1 - seg(t, 7.1, 7.7, E.outQ))) + 'px)';
@@ -277,21 +281,21 @@ window.render = function (t) {
   $('svSave').style.transform = 'scale(' + (1 + .08 * Math.sin(Math.PI * seg(t, 25.15, 25.45))) + ')';
   $('hint').style.opacity = seg(t, 7.6, 8.1) * (1 - seg(t, 12.6, 13.0));
 
-  // clouds hero
+  // hero card
   {
     const kk = seg(t, 6.6, 7.45, E.io);
     const x = 0, y = lerp(dImgTop + dImgH / 2 - SH / 2, 0, kk);
     let w = lerp(dImgW, cw, kk);
     w = lerp(w, trailW, seg(t, 13.0, 13.9, E.io));
-    place(cloudsEl, x, y, w, w * M.clouds.h / M.clouds.w, t >= 6.6 ? 1 : 0);
-    cloudsEl.style.boxShadow = 'rgba(0,0,0,' + (.10 * kk) + ') 0 6px 16px, rgba(0,0,0,' + (.08 * kk) + ') 0 1px 3px';
+    place(heroEl, x, y, w, w * M.hero.h / M.hero.w, t >= 6.6 ? 1 : 0);
+    heroEl.style.boxShadow = 'rgba(0,0,0,' + (.10 * kk) + ') 0 6px 16px, rgba(0,0,0,' + (.08 * kk) + ') 0 1px 3px';
   }
   for (const a of actors) renderActor(t, a);
   // tap to open
   {
     const tto = $('tapToOpen');
-    const phases = [[7.5, 12.95, [0, 0], 'clouds'], [13.9, 15.8, SUN, 'sun'], [16.65, 18.1, EYE, 'eye']];
-    let o = 0, pos = [0, 0], nm = 'clouds';
+    const phases = [[7.5, 12.95, [0, 0], 'hero'], [13.9, 15.8, NEXT1, 'next1'], [16.65, 18.1, NEXT2, 'next2']];
+    let o = 0, pos = [0, 0], nm = 'hero';
     for (const [a, b, c2, n] of phases) { const v = seg(t, a, a + .3) * (1 - seg(t, b - .2, b)); if (v > o) { o = v; pos = c2; nm = n; } }
     const [w, h] = sizeOf(nm, 170);
     tto.style.opacity = o;

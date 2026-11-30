@@ -6,9 +6,10 @@ description: "Make a ~30s launch film for one feature of a mobile app: pull the 
 # Screens to video
 
 A feature, an app in Revyl, ~30s, 16:9. Three phases, in order, each ending in a check.
-The worked example is `template/`: the Same Mood film for tidepool (`BRIEF.md` is its
-script, `film.js` its timeline; it was built in HTML before this skill moved to Stewdio, and
-before briefs carried a camera ref and a shot list, so it has neither).
+The worked example is `template/`: one finished 30s film with its app, feature, copy and
+content replaced by placeholders (`BRIEF.md` is the shape of its script, `film.js` its
+timeline; it was built in HTML before this skill moved to Stewdio). It shows format and
+timing only: never take a subject, a line of copy, a reference or a screen from it.
 
 **A launch film, not a walkthrough.** It sells one idea: a hook line before any UI, the
 feature doing its own mechanism two or three times with rising pace, one turn where the
@@ -57,7 +58,7 @@ revyl atlas observations <screen-id> --app <id> --all-branches --screenshots --s
 - Keep the feature's own screens, the one or two entry points that lead into it (the
   button or row a user taps) and the one outcome it ends on (saved, sent, shared). Drop
   everything else, even when it is connected.
-- Read the edge labels: they name the exact control (`Same mood menu item`) and the
+- Read the edge labels: they name the exact control (`<feature> menu item`) and the
   gestures the feature answers to (swipe, pinch). Those gestures become beats.
 - Sheet every screen folder (`python3 scripts/sheet.py atlas/<name> .scratch/sheet-<name>.png`)
   and look at all of them, then one full-size screenshot per screen for type, spacing
@@ -150,8 +151,8 @@ role it cannot fill, and say so.
    writes `film/rig.xml` (the Camera composition with every keyframe and the phone, for
    phase 3) and prints the shot table, one capture time per shot, and the eight frame
    times of one cut.
-6. **Write mechanisms, not adjectives.** "related drops fly in from off-frame and settle
-   around the clouds" gets built right; "a dynamic reveal" does not. Animate the feature's
+6. **Write mechanisms, not adjectives.** "related items fly in from off-frame and settle
+   around the one that was tapped" gets built right; "a dynamic reveal" does not. Animate the feature's
    own contraption (tap -> follow, pinch -> zoom out, save -> chip), never a generic
    draw-in. Transformations are in-place morphs and handoffs, not cut-and-rebuild.
 7. **Film frame, not a web page.** The world is laid out for the wide shot (the phone
