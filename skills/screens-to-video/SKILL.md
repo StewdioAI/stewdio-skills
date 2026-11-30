@@ -23,43 +23,26 @@ So the script carries a shot list, `scripts/camera.py` turns it into the whole c
 checks it against numbers measured from the references, and a film that fails those
 checks is not done.
 
-## Before you start: Stewdio
+## Before you start: Revyl and Stewdio
 
-The film is built in Stewdio, a motion-graphics editor driven over MCP. Check for it
-first, so an install can be approved while phases 1-2 run.
+Phase 1 needs the Revyl CLI and phase 3 needs Stewdio's MCP server. Check both first, so
+an install can be approved while phases 1-2 run; `references/setup.md` has the install and
+sign-in steps for each.
 
-- **Claude Code**, in this order:
-  1. Already there: Stewdio's tools are in the session, or `claude mcp list` shows it. Done.
-  2. The connector, when Claude Code is signed in with a Claude account: the user connects
-     Stewdio from Claude's connector directory (on Team and Enterprise plans an admin adds it
-     for the organization), then runs `/mcp`, where Stewdio is listed under claude.ai. One
-     sign-in then covers Claude on the web, desktop and Claude Code.
-  3. The official plugin, when the connector can't load (Claude Code authenticates with
-     `ANTHROPIC_API_KEY`, an `apiKeyHelper`, Bedrock or Vertex, or a `claude setup-token`
-     token) or the user can't add it:
-     `claude plugin marketplace add StewdioAI/plugin && claude plugin install stewdio@stewdio --scope user`,
-     then the user runs `/mcp`, selects Stewdio and signs in.
+- **Revyl:** `revyl version` prints a version, `revyl auth status` shows `Authenticated`,
+  and `revyl app list` shows the app. If the app isn't there, stop and tell the user.
+- **Stewdio:** connected means `read_documentation({ topic: "overview" })` returns and
+  `list_files` answers (an empty list is fine). If it isn't, install it, tell the user to
+  approve it and sign in, and carry on; only phase 3 waits. It needs a Stewdio account;
+  the Free plan allows 30 content-changing MCP calls a week and marks exports, so say so
+  when installing. Tool names here are the server's; some agents list them in camelCase
+  (`read_xml` is `tools.stewdio.readXml`).
 
-  Both reach the same server with the same tools; never install the plugin on top of a
-  working connector. If it is unclear how Claude Code is signed in, ask instead of guessing.
-- **Codex:** `codex mcp list`; if missing, `codex mcp add stewdio --url https://mcp.stewdio.ai/mcp`,
-  then `codex mcp login stewdio` for the user's browser sign-in.
-- **Other agents:** add the remote server `https://mcp.stewdio.ai/mcp` (HTTP, OAuth sign-in)
-  through the agent's own MCP setup, or ask the user to add it. Tell the user to approve it
-  and sign in to Stewdio, then carry on with phases 1-2; only phase 3 waits.
-- It needs a Stewdio account; the desktop app is optional. The Free plan allows 30
-  content-changing MCP calls a week and puts a small "Made with Stewdio" mark on exports;
-  Premium removes both. Mention this when installing.
-- Connected means `read_documentation({ topic: "overview" })` returns and `list_files`
-  answers (an empty list is fine). Tool names here are the server's; some agents list
-  them in camelCase (`read_xml` is `tools.stewdio.readXml`).
-
-If the user declines, ask whether to build in HTML instead (`template/film.js` +
+If the user declines Stewdio, ask whether to build in HTML instead (`template/film.js` +
 `scripts/render.mjs`, the original path). Never switch silently.
 
 ## 1. Screens: Revyl Atlas, laser-focused
 
-The CLI is `~/.revyl/bin/revyl` (already authenticated; `revyl auth login` otherwise).
 Pass `--all-branches` to every atlas command.
 
 ```
@@ -157,51 +140,11 @@ role it cannot fill, and say so.
    | 6 outcome | cut to macro 3.3, `laid-left`, roll 16 on the save control; cut to medium, drifting after the chip |
    | 7 end card | cut to wide, creeping in 1.0 -> 1.04 |
 
-   Rules, from the references' numbers (`camera.py build` enforces them):
-   - a new shot every 1.2-2.5s, none longer than 3.5s, twelve or more in 30s
-   - wide for at most 40% of the film, hook and end card included; macro for at least 2.5s
-   - the phone laid back in two shots or more, rolled 10deg in three or more, 18deg in one
-   - four cuts or more, and a cut changes the zoom 1.5x, the tilt, or the roll by 15deg;
-     a cut into nearly the same framing is a jump cut
-   - calm beats lively. The camera is never snappy: outside the turn nothing in the
-     frame travels faster than 50px a frame, and around a cut about 8. A film that
-     passes every other check and feels fast is wrong
-   - a transition is a plain hard cut inside one long, slow eased move, most of the
-     time: two cuts or more for every move. `"in": "cut"` does it: the shot before
-     eases in (quadratic) over up to its last second, so it is travelling, gently, when
-     the picture changes, and the new shot starts at that same speed and eases out
-     (quadratic) over up to 1.2s into its drift. The picture itself only cuts: no
-     flash, no dip, no overshoot, no quick settle, which read as explosive and bouncy.
-     Each shot is one move in one direction, a little faster at its ends than in the
-     middle
-   - `"in": "fade"` is the same move with the picture fading to the backdrop and back
-     over 0.9s. It marks a change of chapter (out of the turn, into the end card): two
-     a film at most, never more than one cut in four
-   - a cut between two frames at rest reads as a slideshow. `"in": "hard"` makes one,
-     for a montage of flashes only, twice a film at most
-   - `"carry"` at the top of `shots.json` scales how fast the camera is travelling at
-     every cut (1 by default; 0.6 when the film should feel calmer, 1.5 harder). Change
-     it when the user asks for softer or stronger transitions, not shot by shot
-   - a move is rare and slow: `push` (1.4s) and `glide` (2s) are one continuous move,
-     eased in and out, in which the phone turns from its old pose to the new one while
-     the camera travels. Two to four a film, two of them changing the tilt, and only
-     between framings that are close to each other (wide to medium, medium to close).
-     A change of 2x in zoom or more is a cut, because a move that has to cover it in a
-     second or two is the snap this skill avoids; the build's "calm moves" check says
-     which move is too fast, and a longer `dur` or a cut fixes it. The one exception is
-     the turn's pull-back, which may run faster
-   - a shot starts on an action: cut to the macro 0.3-0.5s before the tap so the tap
-     lands as the ease runs out, push as the phone lands, cut when the result appears
-   - nothing holds still: every shot drifts from the frame it lands on to its last (3%
-     of zoom and 0.7deg of roll a second by default, or a track across the ui with
-     `drift.to`)
-   - a macro is full of phone: the phone covers half the frame or more. A control near
-     the screen's edge goes off-centre toward that edge with `place`, and a laid-back
-     phone is narrower than a flat one, so it takes more zoom. The build names the
-     `place` and zoom that fix a shot with too much backdrop
-   - the turn happens with the phone flat: a handoff rect is only identical without tilt
-   - no title over a macro: when a line is up, the shot is wide or medium and `place`
-     moves the phone off-centre to make room
+   Read `references/camera.md` before writing `shots.json`: it has every rule
+   `camera.py build` checks and why. In short: a new shot every 1.2-2.5s; most
+   transitions are a plain cut inside one slow eased move (`"in": "cut"`), moves are rare
+   and slow, and nothing is ever snappy; every tap gets a macro cut in 0.3-0.5s before
+   it; the turn happens with the phone flat; no title over a macro.
 
    Run `python3 scripts/camera.py build film/shots.json` until every check passes. It
    writes `film/rig.xml` (the Camera composition with every keyframe and the phone, for
@@ -247,21 +190,11 @@ unless the user asked to see the script first; go straight to phase 3.
 
 **Read first, every time.** `read_documentation` for `overview`, `xml` and `graphic` (the
 XML is strict: unknown elements and attributes are rejected), then `list_skills`: the
-user's own Stewdio skills win where they conflict with this section. `template/film.js`
-is the worked example's timeline at 1920x1080 (keyframe times, easings, positions,
+user's own Stewdio skills win where they conflict with this section. Then read
+`references/stewdio-build.md`: the end of the `xml` page (a tool result can cut it off),
+the full layer spec, the motion rules and capture troubleshooting. `template/film.js` is
+the worked example's timeline at 1920x1080 (keyframe times, easings, positions,
 handoffs): port its timing, not its code.
-
-The `xml` page is long and a tool result can cut its end off. What it says there: a
-string input carries its value as element text (`<input key="copy" type="string">words</input>`),
-number, color and boolean inputs use `value=`, asset inputs `ref=`; a keyframe's
-`easing` shapes the segment that starts at it; `size` can be keyframed like any box
-field. A group's box is fitted to its children and their positions are measured from
-its top-left corner, so lay a group's children out from `0 0`; a new group's
-`position` is read before the box is fitted, so read the group back and set its
-position with `edit_xml`. Inside a clipped node, keyframe time 0 is its `clip-start`:
-keep `clip-start="0"` and cut with `clip-trim`, and the keyframes stay on the film's
-clock. A field shows its first keyframe's value before that keyframe, so anything that
-appears mid-film starts with a keyframe at 0 that hides it.
 
 1. **File.** `create_file({ name: "<feature>-launch" })` once; keep `id` and `url` exactly
    as returned. After a failed or timed-out call, `list_files` before creating again.
@@ -271,92 +204,31 @@ appears mid-film starts with a keyframe at 0 that hides it.
    Save every returned `hash`, width and height to `film/drops/assets.json`; images are
    placed by hash at their native aspect ratio.
 3. **Layers**, split wherever someone would edit independently, back to front, with
-   descriptive names. One root `<composition name="<feature> launch" duration="30"
-   size="1920 1080" background="<a2 backdrop>">` holding:
-   - `Backdrop` Graphic when a2's backdrop is a gradient, moves or has grain; a flat
-     colour is the composition's background.
-   - `Camera` composition (background `#00000000`, size 5760x3240, position 960 540):
-     the world. Everything the camera can look at is a child, laid out in world px with
-     the wide shot's frame in the middle (the centre is 2880 1620). It is never written
-     by hand: `camera.py build` writes it whole to `film/rig.xml`, with the shot list
-     as keyframes (`anchor` is the point the camera looks at, `scale` the zoom,
-     `rotation` the roll, `position` where that point sits in the frame, `opacity` the
-     fades), the `Tilt` rig and the phone. Your layers go in through four
-     files beside `shots.json`, which the build splices in at its markers:
-     `film/screens.xml` (one composition per screen, between the phone's body and its
-     glass), `film/below.xml` and `film/above.xml` (world layers behind and in front
-     of the phone) and `film/tilt.xml` (`<animation>` blocks for `Tilt`: the
-     `position` keyframes of the phone rising in, and `position` or `opacity` taking it
-     away before the end card; it rests at `phone.at`).
-     Each file is a run of sibling elements with no wrapper. Every composition that
-     holds a keyframe needs `duration="30"`.
-   - The phone is `template/phone.xml`, placed by the build and never redrawn: a
-     `Tilt` composition (1600x1600, at `phone.at`) holding the `Phone shadow` Graphic
-     and the `Phone` composition, which holds `Phone body`, the screens and
-     `Phone glass`. Stewdio is 2D, so the build lays the phone back the way a long
-     lens would draw it: `Tilt`'s `scale` and `rotation` and the `Phone`'s
-     `rotation` squash the screen, and the three Graphics take the same pose through
-     `lay` and `yaw` inputs and draw what a flat shape cannot: a metal frame with its
-     thickness swept back from the glass and lit along one edge, side buttons, speaker
-     holes and a port on the bottom wall, a thin black bezel whose inner corners round
-     the screen (a composition crops square), the camera cutout, a sheen across the
-     glass, and a contact shadow under a long soft one. A rounded rect with a stroke
-     reads as a sticker; the references are lit renders, and this stands in for one.
-     Set it in `phone` of `shots.json`: `screen` is the screenshot's size in dp;
-     `frame` the metal's colour, chosen against a2's backdrop so the edge shows
-     (`#B9B5AD` natural, `#3A3A3C` graphite, `#E3E1DC` silver); `cutout` follows the
-     screenshots (`punch` for Android, `island` for iOS, `none`); `shadow` its
-     strength (1.6; in the first wide capture the phone has to sit on the floor, not
-     float over it, so raise it on a pale backdrop and drop it on a dark one); `radius`,
-     `bezel`, `band` and `depth` only when the device differs, with `radius` at
-     most 2.3x `bezel` + `band` or the screen's square corners show.
-   - Screens, in `film/screens.xml`: one composition per screen (`Screen: <name>`,
-     with the `size` and `position` the SCREENS marker in `rig.xml` names,
-     `duration="30"`, background the app's surface and never transparent). Each holds
-     a `<name> ui` Graphic drawing the chrome one-to-one from the screenshot (bars, mono
-     labels, pills, icon weight; fonts as font inputs), the drops as native `image`
-     layers, and the touches as `vector` ellipses on top. Keep the status bar clear of
-     the cutout, as the screenshot does. Graphics and text stay sharp at macro zoom;
-     images are as sharp as their crop. The screen composition crops to the screen,
-     which is what lets content be clipped inside the phone and released for the turn.
-   - Stage-level copies of the drops that escape in the turn, as `image` layers in
-     `film/above.xml`, outside the phone, and the `Saved chip` group, which the camera follows
-     out of the phone. Image layers cannot blur: a blur-in taken from a motion ref
-     becomes opacity and scale. When content has to grow out of the screen without
-     popping at its edge, put it in a `Turn window` composition that starts on the
-     screen's rect and keyframes its `size` open, with the content counter-moving
-     inside it.
-   - Anything the camera should not move sits after the Camera, in frame px: the titles,
-     the frost pill, the end card. A title stays level while the phone rolls under it.
-   - Titles: one Graphic per line (`Hook`, `Title <n>`, `Turn line`) for the
-     word-by-word blur, with a `copy` string input, a font input (`Geist` from Google
-     Fonts, or the app's own), size and color inputs, and `progress` and `exit` number
-     inputs keyframed 0->1, so a line's way in and way out are timed apart. A title with no blur is native `text`.
-   - `Frost pill` (translucent white rect vector with a hairline stroke) behind the
-     turn line, and an `End card` group (native text name, the accent dot as a vector,
-     mono "now in <app>").
-4. **Motion.** Position, scale, rotation and opacity are field keyframes on the layers
-   (`<animation field="position">`, `easing="bezier(x1 y1 x2 y2)"`); custom effects are
-   input keyframes on Graphics. Nothing is timed inside a script: every Graphic draws
-   from its inputs and `graphic.size` alone, so any frame renders on its own. Clips
-   (`clip-start`, `clip-duration`, `clip-trim`, always together) sequence screens and
-   titles. The rules that made the worked example read well still hold:
+   descriptive names, as `references/stewdio-build.md` specifies. One root
+   `<composition name="<feature> launch" duration="30" size="1920 1080" background="<a2 backdrop>">`
+   holding:
+   - `Backdrop` Graphic, only when a2's backdrop is a gradient, moves or has grain.
+   - `Camera`, the world. `camera.py build` writes it whole to `film/rig.xml`, the phone
+     included (`template/phone.xml`, set in `phone` of `shots.json`); never write it by
+     hand. Your layers go in through `film/screens.xml`, `film/below.xml`,
+     `film/above.xml` and `film/tilt.xml`, which the build splices in.
+   - Screens, in `film/screens.xml`: one composition per screen, the ui rebuilt
+     one-to-one as a Graphic, the drops as native `image` layers, the touches as
+     `vector` ellipses on top.
+   - The stage copies of the drops that escape in the turn, and the `Saved chip`, in
+     `film/above.xml`.
+   - After the Camera, in frame px: the titles (one Graphic per line), the `Frost pill`
+     and the `End card`.
+4. **Motion.** Field keyframes on layers, input keyframes on Graphics, nothing timed
+   inside a script, clips to sequence screens and titles (the full rules are in
+   `references/stewdio-build.md`). The ones that break a film most often:
    - the camera is built, not written: to change a shot, the phone or a layer inside
      the Camera, edit `film/shots.json` or the part file and build again; a keyframe
      nudged in the File is lost at the next build
-   - a cut is one frame, and the camera is at its fastest on both sides of it: a
-     screen swap belongs on the cut frame, and anything that has to be read lands 0.3s
-     or more after it, as the ease runs out. A fade hides the picture for 0.3s either
-     side of `t`
-   - touches are timed to the shot list: a tap lands 0.3-0.5s after its macro cuts in
-   - handoffs between layers happen on one frame at an identical rect (in-screen drop
-     -> stage drop for the turn); `camera.py point film/shots.json <shot> <x> <y>` turns
-     a screen point in dp into world px for that shot. Never crossfade two copies of the
-     same thing
-   - ~0.5s between an outgoing title and the next one; overlapping blurred words read
-     as a glitch
-   - touches live inside the screen composition so they ride the moving phone: press is
-     scale 1 -> 0.85, the ripple a second ellipse scaling up while it fades
+   - a screen swap belongs on the cut frame; anything that has to be read lands 0.3s or
+     more after it, and a tap 0.3-0.5s after its macro cuts in
+   - handoffs happen on one frame at an identical rect; never crossfade two copies of
+     the same thing
 5. **Write in few calls.** One `write_xml` per top-level piece (the root composition
    with its backdrop, then `film/rig.xml` whole with the root as `parentId`, then each
    title, in that order: a new node lands on top, and a write takes one root element. A
@@ -369,17 +241,10 @@ appears mid-film starts with a keyframe at 0 that hides it.
    `edit_xml` `move` it `before` the first title and `remove` the old Camera.
 6. **Check with capture.** `capture` renders in the user's open Stewdio session, so
    the File has to be open in a tab that is in front: on the user's own computer `open "<url>"` and
-   wait ~10s, otherwise give the user the url and ask. A tab that has gone to the
-   background stops answering ("did not respond"): `open -g "<url>"` loads a fresh one
-   without taking the person's focus; close your own older tabs of the File as you go
-   instead of leaving a stack of them in the person's browser. When a time has hundreds of layers on screen
-   (the turn), capture 2 times per call instead of 8. If the tab says the File is
-   unavailable, the browser is signed in to another Stewdio account than the MCP: ask
-   the user to open the url in a session on that account, keep building, and report
-   plainly that nothing has been seen yet. The first capture after a large write can time out once
-   while the session loads it; capture one time again before concluding anything.
-   Capture the root composition once per shot, at the times `camera.py build`
-   printed, at most 8 per call, then one earlier time again (which shows no frame
+   wait ~10s, otherwise give the user the url and ask.
+   When a capture fails or times out, see "Capture troubleshooting" in
+   `references/stewdio-build.md`.
+   Capture the root composition once per shot, at the times `camera.py build` printed, at most 8 per call, then one earlier time again (which shows no frame
    depends on the one before). Then capture the eight times around one cut that it printed: the framing
    changes a little between the first three (the ease-in), most between the two either
    side of the cut, and less and less after it (the ease-out), always in one direction.

@@ -51,7 +51,10 @@ make a launch film for saved collections in my app
 skills/screens-to-video/
   SKILL.md                    the procedure
   agents/openai.yaml          Codex display metadata
+  references/setup.md         installing and signing in to the Revyl CLI and Stewdio's MCP server
   references/channel-notes.md vetted blocks from the mobile-motion channel
+  references/camera.md        the camera rules camera.py build checks
+  references/stewdio-build.md layer spec, motion rules and capture troubleshooting for the build
   scripts/arena.py            are.na listing, downloads, stills and contact sheets
   scripts/camera.py           shot list -> the Camera composition (keyframes, cuts, phone), with checks
   scripts/sheet.py            contact sheets of Atlas screenshots
